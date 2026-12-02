@@ -1,0 +1,31 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const api = require("./render.js");
+assert.equal(api.esc('<b>"&'), '&lt;b&gt;&quot;&amp;');
+assert.equal(api.linkTag("X", ""), "");
+assert.equal(api.safeUrl("javascript:alert(1)"), "");
+assert.equal(api.safeUrl("data:text/html,test"), "");
+assert.equal(api.safeUrl("assets/outline.pdf"), "assets/outline.pdf");
+assert.equal(api.youtubeEmbed("https://youtu.be/abcdefghijk"), "https://www.youtube-nocookie.com/embed/abcdefghijk");
+assert.equal(api.youtubeEmbed("https://www.youtube.com/watch?v=abcdefghijk&t=3"), "https://www.youtube-nocookie.com/embed/abcdefghijk");
+assert.equal(api.youtubeEmbed("https://example.com/watch?v=abcdefghijk"), "");
+assert.equal(api.documentUrl("https://docs.google.com/document/d/abc/edit?usp=sharing"), "https://docs.google.com/document/d/abc/preview");
+const context = vm.createContext({});
+vm.runInContext(fs.readFileSync(__dirname + "/data.js", "utf8") + "\nthis.content = DATA;", context);
+for (const page of ["home", "speeches", "classwork"]) {
+  assert(api.pageView(page, context.content).length > 100);
+}
+const speeches = api.pageView("speeches", context.content);
+assert.equal((speeches.match(/class="speech"/g) || []).length, 4);
+assert(!api.speechCard({title:"Speech 4",video:null},3).includes('class="recording"'));
+assert(api.workCard({name:"Podcast",video:"https://youtu.be/l0H93kFY0Qw"}).includes('src="https://www.youtube-nocookie.com/embed/l0H93kFY0Qw"'));
+assert(api.workCard({name:"Podcast",embed:"https://youtu.be/l0H93kFY0Qw"}).includes('class="video-frame"'));
+assert(api.speechCard({title:'<script>',summary:'<img>',keyPoints:[],video:'https://youtu.be/abcdefghijk',slides:'assets/slides.pdf',outline:'assets/outline.pdf'},0).includes('class="video-frame"'));
+assert(api.workCard({name:"Podcast",audio:"assets/podcast.mp3"}).includes('<audio controls'));
+assert(api.workCard({name:"FAQ",file:"assets/faq.pdf"}).includes('class="document-frame"'));
+assert(api.workCard({name:"FAQ",images:["assets/page.png"]}).includes('src="assets/page.png"'));
+console.log("Portfolio checks passed.");
+assert(api.speechCard({title:"Outline",outline:"assets/speech_3_outline.docx",video:null},2).includes('src="docx-viewer.html?file=assets%2Fspeech_3_outline.docx'));
+assert(api.workCard({name:"Paper",file:"assets/Paper.DOCX?download=1"}).includes('docx-viewer.html?file='));
+assert(!api.workCard({name:"Paper",file:"assets/paper.pdf"}).includes('docx-viewer.html'));

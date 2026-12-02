@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #202526; font: 16px/1.6 Arial, sans-serif; }
+    #status { padding: 1.5rem; margin: 0; }
+    #document { overflow-wrap: anywhere; }
+    #document .docx-wrapper { padding: 0; background: white; }
+    #document .docx-wrapper > section.docx { padding: clamp(16px, 4vw, 40px) !important; width: 100% !important; min-height: 0 !important; margin: 0; box-shadow: none; }
+    #document img, #document svg { max-width: 100%; }
+    #document table { max-width: 100%; }
+  </style>
+</head>
+<body>
+  <p id="status" role="status">Loading document...</p>
+  <div id="document" aria-label="Document content"></div>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.7/dist/docx-preview.min.js"></script>
+  <script src="docx-viewer.js"></script>
+</body>
+</html>
